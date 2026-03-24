@@ -31,9 +31,7 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Poetry
-poetry.lock
-
 # Misc
 *.log
 .cache/
+backend/fly.toml

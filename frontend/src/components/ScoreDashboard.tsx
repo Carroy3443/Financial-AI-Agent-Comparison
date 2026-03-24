@@ -130,7 +130,7 @@ export default function ScoreDashboard({ scores, sectionScores }: ScoreDashboard
                   <div>
                     <span className="text-slate-500">Sentiment: </span>
                     <span className={`font-semibold ${getScoreColor(section.sentiment_alignment)}`}>
-                      {section.sentiment_alignment === 1 ? "Aligned" : "Divergent"}
+                      {section.sentiment_alignment >= 0.8 ? "Aligned" : "Divergent"}
                     </span>
                   </div>
                 </div>

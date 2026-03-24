@@ -1,20 +1,42 @@
 """
 AI narrative generation service.
 Uses OpenAI GPT via LangChain when API key is available,
-otherwise uses mock generation.
+otherwise uses a template-based mock generator.
 """
 
+import logging
 import os
 
 from app.models.schemas import BorrowerProfile
 
-MOCK_MODE = not os.getenv("OPENAI_API_KEY")
+logger = logging.getLogger(__name__)
+
+
+def _is_mock_mode() -> bool:
+    """Check if running in mock mode (no API key)."""
+    return not os.getenv("OPENAI_API_KEY")
+
+
+SYSTEM_PROMPT = """\
+You are an experienced credit analyst at a major financial institution \
+with 15+ years of experience evaluating commercial and consumer credit \
+applications. You write detailed, professional credit narrative \
+assessments using the 5 Cs of Credit framework.
+
+Your narratives should:
+- Be written in formal, analytical language typical of credit memos
+- Include specific financial figures and ratios from the borrower data
+- Provide clear risk assessments for each section
+- Reference industry benchmarks where applicable
+- Maintain objectivity while identifying both strengths and concerns
+
+Format each section with **Section Name** as a markdown bold header \
+followed by two newlines, then the paragraph content."""
 
 
 CREDIT_NARRATIVE_PROMPT = """\
-You are an experienced credit analyst at a financial institution.
-Based on the following borrower profile, write a detailed credit
-narrative assessment structured around the 5 Cs of Credit framework.
+Analyze the following borrower profile and write a comprehensive \
+credit narrative assessment structured around the 5 Cs of Credit.
 
 Borrower Profile:
 - Name: {name}
@@ -28,20 +50,26 @@ Borrower Profile:
 - Loan Purpose: {loan_purpose}
 - Market Conditions: {market_conditions}
 
-Please structure your narrative with the following sections:
-1. Character - Assess the borrower's credit history and track record
-2. Capacity - Evaluate the borrower's ability to repay
-3. Capital - Analyze the borrower's net worth and reserves
-4. Collateral - Assess the assets pledged to secure the loan
-5. Conditions - Consider the economic environment and loan terms
+Calculated Ratios:
+- Debt-to-Income (DTI): {dti:.1%}
+- Loan-to-Value (LTV): {ltv:.1%}
 
-Write in a professional, analytical tone typical of credit analysts."""
+Write your assessment with these five sections:
+1. **Character** - Credit history, payment track record, employment stability
+2. **Capacity** - Ability to repay, DTI analysis, income adequacy
+3. **Capital** - Net worth, reserves, financial cushion
+4. **Collateral** - Asset quality, LTV analysis, marketability
+5. **Conditions** - Economic environment, loan purpose alignment, market risks
+
+Each section should be 3-5 sentences with specific data references."""
 
 
 async def generate_narrative(borrower: BorrowerProfile) -> str:
     """Generate a credit narrative for the given borrower profile."""
-    if MOCK_MODE:
+    if _is_mock_mode():
+        logger.info("Running in mock mode (no OPENAI_API_KEY)")
         return _generate_mock_narrative(borrower)
+    logger.info("Generating narrative via OpenAI API")
     return await _generate_ai_narrative(borrower)
 
 
@@ -50,10 +78,23 @@ async def _generate_ai_narrative(borrower: BorrowerProfile) -> str:
     from langchain_core.messages import HumanMessage, SystemMessage
     from langchain_openai import ChatOpenAI
 
+    api_key = os.getenv("OPENAI_API_KEY")
+
     llm = ChatOpenAI(
-        model="gpt-3.5-turbo",
+        model="gpt-4o-mini",
         temperature=0.3,
-        api_key=os.getenv("OPENAI_API_KEY"),
+        api_key=api_key,
+        max_tokens=2000,
+        request_timeout=30,
+    )
+
+    dti = (
+        borrower.total_debt / borrower.annual_income
+        if borrower.annual_income > 0 else 9.99
+    )
+    ltv = (
+        borrower.loan_amount_requested / borrower.collateral_value
+        if borrower.collateral_value > 0 else 9.99
     )
 
     prompt = CREDIT_NARRATIVE_PROMPT.format(
@@ -67,17 +108,21 @@ async def _generate_ai_narrative(borrower: BorrowerProfile) -> str:
         loan_amount_requested=borrower.loan_amount_requested,
         loan_purpose=borrower.loan_purpose,
         market_conditions=borrower.market_conditions,
+        dti=dti,
+        ltv=ltv,
     )
 
     messages = [
-        SystemMessage(
-            content="You are a professional credit analyst.",
-        ),
+        SystemMessage(content=SYSTEM_PROMPT),
         HumanMessage(content=prompt),
     ]
 
-    response = await llm.ainvoke(messages)
-    return response.content
+    try:
+        response = await llm.ainvoke(messages)
+        return str(response.content)
+    except Exception as e:
+        logger.error("OpenAI API error: %s. Falling back to mock.", e)
+        return _generate_mock_narrative(borrower)
 
 
 def _generate_mock_narrative(borrower: BorrowerProfile) -> str:

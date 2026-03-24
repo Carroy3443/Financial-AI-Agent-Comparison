@@ -259,12 +259,12 @@ export default function App() {
                           <Badge
                             variant="outline"
                             className={`text-xs ${
-                              section.sentiment_alignment === 1
+                              section.sentiment_alignment >= 0.8
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : "bg-red-50 text-red-700 border-red-200"
                             }`}
                           >
-                            Sentiment: {section.sentiment_alignment === 1 ? "Aligned" : "Divergent"}
+                            Sentiment: {section.sentiment_alignment >= 0.8 ? "Aligned" : "Divergent"}
                           </Badge>
                         </div>
                       </div>

@@ -1,11 +1,24 @@
 """
 Narrative comparison and scoring service.
-Computes semantic similarity, sentiment alignment, and section completeness.
+Computes semantic similarity via TF-IDF cosine similarity,
+sentiment alignment via NLTK VADER, and section completeness.
 """
 
-import re
+import nltk
+from nltk.sentiment.vader import SentimentIntensityAnalyzer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 from app.models.schemas import CompareResponse, ScoreBreakdown, SectionScore
+
+# Ensure NLTK data is available
+try:
+    nltk.data.find("sentiment/vader_lexicon.zip")
+except LookupError:
+    nltk.download("vader_lexicon", quiet=True)
+
+# Initialize VADER sentiment analyzer (singleton)
+_vader = SentimentIntensityAnalyzer()
 
 # The 5 Cs sections to look for in narratives
 FIVE_CS_SECTIONS = [
@@ -25,7 +38,7 @@ async def compare_narratives(
         ai_content = ai_sections.get(section_name, "")
         human_content = human_sections.get(section_name, "")
 
-        similarity = _compute_text_similarity(ai_content, human_content)
+        similarity = _compute_semantic_similarity(ai_content, human_content)
         sentiment = _compute_sentiment_alignment(
             ai_content, human_content,
         )
@@ -133,59 +146,54 @@ def _parse_sections(narrative: str) -> dict[str, str]:
     return sections
 
 
-def _compute_text_similarity(text_a: str, text_b: str) -> float:
+def _compute_semantic_similarity(text_a: str, text_b: str) -> float:
     """
-    Compute semantic similarity between two texts.
-    Uses word overlap; will upgrade to sentence-transformers.
+    Compute semantic similarity between two texts using TF-IDF
+    cosine similarity. Uses unigrams and bigrams with English
+    stop word removal for meaningful term comparison.
     """
     if not text_a.strip() or not text_b.strip():
         return 0.0
 
-    words_a = set(re.findall(r'\w+', text_a.lower()))
-    words_b = set(re.findall(r'\w+', text_b.lower()))
-
-    if not words_a or not words_b:
+    try:
+        vectorizer = TfidfVectorizer(
+            stop_words="english",
+            ngram_range=(1, 2),
+            max_features=5000,
+        )
+        tfidf_matrix = vectorizer.fit_transform([text_a, text_b])
+        sim = cosine_similarity(
+            tfidf_matrix[0:1], tfidf_matrix[1:2],
+        )
+        return float(sim[0][0])
+    except ValueError:
         return 0.0
-
-    intersection = words_a & words_b
-    union = words_a | words_b
-
-    return len(intersection) / len(union) if union else 0.0
 
 
 def _compute_sentiment_alignment(
     text_a: str, text_b: str,
 ) -> float:
     """
-    Compute sentiment alignment between two texts.
-    Uses keyword-based sentiment; will upgrade to NLP.
+    Compute sentiment alignment between two texts using NLTK VADER
+    sentiment analysis. Compares both compound polarity and the
+    positive/negative/neutral distribution between the two texts.
+    Returns a score from 0 to 1.
     """
     if not text_a.strip() or not text_b.strip():
         return 0.0
 
-    positive_words = {
-        "strong", "excellent", "good", "healthy", "stable",
-        "consistent", "reliable", "adequate", "favorable",
-        "positive", "manageable", "acceptable", "solid",
-        "demonstrates", "supports",
-    }
-    negative_words = {
-        "weak", "poor", "limited", "constrained", "elevated",
-        "challenging", "risk", "concern", "below", "delinquent",
-        "insufficient", "volatile", "declining", "uncertain",
-        "adverse",
-    }
+    scores_a = _vader.polarity_scores(text_a)
+    scores_b = _vader.polarity_scores(text_b)
 
-    def _sentiment_score(text: str) -> float:
-        words = set(re.findall(r'\w+', text.lower()))
-        pos_count = len(words & positive_words)
-        neg_count = len(words & negative_words)
-        total = pos_count + neg_count
-        if total == 0:
-            return 0.5
-        return pos_count / total
+    # Compare compound scores (range -1 to 1)
+    compound_diff = abs(scores_a["compound"] - scores_b["compound"])
+    compound_alignment = 1.0 - (compound_diff / 2.0)
 
-    score_a = _sentiment_score(text_a)
-    score_b = _sentiment_score(text_b)
+    # Compare positive/negative/neutral distribution
+    pos_diff = abs(scores_a["pos"] - scores_b["pos"])
+    neg_diff = abs(scores_a["neg"] - scores_b["neg"])
+    neu_diff = abs(scores_a["neu"] - scores_b["neu"])
+    distribution_alignment = 1.0 - ((pos_diff + neg_diff + neu_diff) / 2.0)
 
-    return 1.0 - abs(score_a - score_b)
+    # Weighted: 60% compound alignment, 40% distribution alignment
+    return 0.6 * compound_alignment + 0.4 * distribution_alignment

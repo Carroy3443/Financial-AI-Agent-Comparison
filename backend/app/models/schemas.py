@@ -33,6 +33,16 @@ class GenerateRequest(BaseModel):
     )
 
 
+class CustomBorrowerRequest(BaseModel):
+    """Request to analyze a custom borrower profile (user-submitted data)."""
+
+    borrower: BorrowerProfile
+    human_narrative: Optional[str] = Field(
+        None,
+        description="Optional human narrative to compare against the AI-generated one",
+    )
+
+
 class CompareRequest(BaseModel):
     """Request to compare AI and human narratives."""
 

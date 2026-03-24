@@ -3,11 +3,13 @@ Financial AI Agent Comparison - Backend API
 FastAPI application for credit narrative generation and comparison scoring.
 """
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.data.sample_profiles import SAMPLE_PROFILES
 from app.routers import comparison, samples
 
 
@@ -20,7 +22,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Financial AI Agent Comparison API",
     description="API for comparing AI-generated credit narratives against human analyst narratives",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -40,5 +42,13 @@ app.include_router(samples.router, prefix="/api", tags=["samples"])
 
 @app.get("/api/health")
 async def health_check():
-    """Health check endpoint."""
-    return {"status": "healthy", "version": "0.1.0"}
+    """Health check endpoint with mode and capability info."""
+    has_api_key = bool(os.getenv("OPENAI_API_KEY"))
+    return {
+        "status": "healthy",
+        "version": "0.2.0",
+        "mode": "live" if has_api_key else "mock",
+        "ai_provider": "OpenAI GPT-4o-mini" if has_api_key else "Template Generator",
+        "scoring_engine": "TF-IDF + VADER",
+        "sample_profiles": len(SAMPLE_PROFILES),
+    }
