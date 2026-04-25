@@ -440,4 +440,116 @@ Agricultural land valued at $520,000.00 provides collateral for the $200,000.00 
 
 Agricultural market conditions present a mixed but cautiously optimistic environment. Commodity price stabilization after recent volatility provides more predictable revenue planning. Growing consumer demand for locally sourced produce supports the borrower's market positioning. Government agricultural subsidies and Farm Service Agency programs provide important safety nets and may offer advantageous lending terms. Weather risk and climate variability remain inherent considerations for any agricultural lending decision. Crop insurance and diversification strategies should be evaluated as part of the overall risk assessment.""",
     ),
+    # ══════════════════════════════════════════════════════════════════
+    # LAY-PERSON / NON-NATIVE ENGLISH PROFILES (Phase 3)
+    # Human narratives written by non-experts: typos, informal language,
+    # imperfect financial reasoning, and sometimes missing sections.
+    # ══════════════════════════════════════════════════════════════════
+    # ── Profile 13: ESL small-business owner ─────────────────────────
+    SampleProfile(
+        id="sample-013",
+        description="ESL small-business owner - restaurant expansion (lay-person narrative)",
+        profile_type="lay_person",
+        borrower=BorrowerProfile(
+            name="Carlos Mendez",
+            annual_income=78000.00,
+            total_debt=45000.00,
+            credit_score=695,
+            employment_years=7.0,
+            collateral_type="Commercial Property",
+            collateral_value=310000.00,
+            loan_amount_requested=150000.00,
+            loan_purpose="Restaurant expansion and second location",
+            market_conditions="Food service industry recovering post-pandemic with strong consumer spending on dining. Rising food costs partially offset by increased foot traffic.",
+        ),
+        human_narrative="""**Character**
+
+Carlos Mendez he has been running his restaurant for 7 year now and the bussiness is doing good. His credit score is 695 wich is not the best but is ok I think. He always pay his bills on time mostly and the customers they love his food. He is very hard worker and dedicate to his bussiness.
+
+**Capacity**
+
+He make $78,000 per year and he owe about $45,000 in debts. I dont know the exact ratio but it seem like he can handle more debt because the restaurant make good money. He want $150,000 for open a second location wich is alot of money but the first restaurant is profitable so maybe the second one will be to. The monthly payment should be managable.
+
+**Capital**
+
+Carlos have a commercial property worth $310,000 that is his restaurant building. He dont have much savings outside of this but the property is worth alot. I think he put most of his money back into the bussiness wich is normal for restaurant owners.
+
+**Collateral**
+
+The restaurant property is worth $310,000 and he want to borrow $150,000 so that seem like good coverage. The building is in a good location with lots of foot trafic. If something goes wrong the bank can sell the property easy I think.
+
+**Conditions**
+
+The restaurant industry is doing better now after covid. People are eating out more and his area have lots of new apartments being built wich means more customers. Food costs are going up but he has been able to raise his prices a little. I think its a good time to expand.""",
+    ),
+    # ── Profile 14: Young borrower with informal language ────────────
+    SampleProfile(
+        id="sample-014",
+        description="Young gig-worker - personal loan (informal lay-person narrative)",
+        profile_type="lay_person",
+        borrower=BorrowerProfile(
+            name="Jayden Brooks",
+            annual_income=38000.00,
+            total_debt=12000.00,
+            credit_score=640,
+            employment_years=1.5,
+            collateral_type="Vehicle",
+            collateral_value=18000.00,
+            loan_amount_requested=15000.00,
+            loan_purpose="Debt consolidation and vehicle repair",
+            market_conditions="Gig economy expanding rapidly but with increasing regulatory uncertainty. Consumer lending rates elevated for sub-prime borrowers.",
+        ),
+        human_narrative="""**Character**
+
+Ok so Jayden is pretty young hes only been working for like a year and a half doing gig work like doordash and stuff. His credit score is 640 which honestly isnt great but hes still building his credit. He hasnt missed any payments or anything bad like that so thats good. Seems like a responsible kid just starting out.
+
+**Capacity**
+
+He makes about 38k a year which isnt alot but he only owes 12 grand right now. The loan hes asking for is $15,000 to pay off some credit cards and fix his car. If he consolidates his debts his monthly payments would probly go down which would help. But gig work income can be inconsistant so thats kinda risky.
+
+**Capital**
+
+Jayden doesnt really have much in terms of assets. He has a car worth about $18,000 and thats pretty much it. No savings account to speak of and no property or investments. Hes young tho so thats kinda expected. Not ideal for a loan but its what it is.
+
+**Collateral**
+
+His car is worth $18,000 and he wants to borrow $15,000 so at least the car covers the loan amount basicly. Cars lose value fast tho so in a couple years it might not be worth as much. Its a decent car from what I can tell so it should hold some value.
+
+**Conditions**
+
+The gig economy is growing but its not the most stable job. The government keeps talking about new rules for gig workers that could change things. Interest rates are kinda high right now especially for someone with his credit score. I think the loan makes sense for consolidating his debt tho because hed save on interest overall.""",
+    ),
+    # ── Profile 15: Non-native English speaker home loan ─────────────
+    SampleProfile(
+        id="sample-015",
+        description="Non-native English speaker - home purchase (ESL narrative with gaps)",
+        profile_type="lay_person",
+        borrower=BorrowerProfile(
+            name="Anh Tran",
+            annual_income=92000.00,
+            total_debt=30000.00,
+            credit_score=730,
+            employment_years=5.0,
+            collateral_type="Residential Property",
+            collateral_value=400000.00,
+            loan_amount_requested=320000.00,
+            loan_purpose="Primary residence purchase",
+            market_conditions="Housing market showing moderate appreciation with balanced inventory levels. Mortgage rates declining from recent peaks, improving buyer affordability.",
+        ),
+        human_narrative="""**Character**
+
+Anh Tran have credit score 730, this is good score I think. She work at same company for 5 years now as software engineer so she have stable job. She pay all her bill on time and never have problem with credit card or loan before. She is responsable person with money.
+
+**Capacity**
+
+She earn $92,000 every year and owe only $30,000 right now. She want buy house for $400,000 and need loan $320,000. Her income is good for this kind of loan I believe. The monthly mortgage payment will be maybe $2,000 or $2,500 which she can afford with her salary. She also get bonus at work sometime.
+
+**Capital**
+
+Anh have save money for downpayment, she put down $80,000 which is 20% of house price. This show she is good at saving money. She also have some money in retirement account from her job. I think her financial situation is quite good for buying first home.
+
+**Conditions**
+
+Housing market is ok right now. Interest rate for mortgage coming down a little bit which is good for buyer. The area where she want to buy have good school and growing neighborhood. Property value in this area have been going up steady. I think it is good time for her to buy house.""",
+    ),
 ]

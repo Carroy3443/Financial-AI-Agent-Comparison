@@ -75,7 +75,7 @@ export default function App() {
                   Financial AI Agent Comparison
                 </h1>
                 <p className="text-xs text-slate-500">
-                  Credit Narrative Analysis - 5 Cs of Credit Framework
+                  Credit Narrative Analysis — Phase 3: SBERT + BERTScore + NER
                 </p>
               </div>
             </div>
@@ -111,7 +111,7 @@ export default function App() {
                   Select Credit Applicant
                 </label>
                 <Select value={selectedId} onValueChange={setSelectedId}>
-                  <SelectTrigger className="w-full sm:w-80">
+                  <SelectTrigger className="w-full sm:w-96">
                     <SelectValue placeholder="Choose a sample borrower profile..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -119,8 +119,13 @@ export default function App() {
                       <SelectItem key={sample.id} value={sample.id}>
                         <div className="flex items-center gap-2">
                           <span className="font-medium">{sample.borrower.name}</span>
+                          {sample.profile_type === "lay_person" && (
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-amber-50 text-amber-700 border-amber-200">
+                              Lay-Person
+                            </Badge>
+                          )}
                           <span className="text-xs text-slate-500">
-                            - {sample.description}
+                            — {sample.description}
                           </span>
                         </div>
                       </SelectItem>
@@ -147,6 +152,18 @@ export default function App() {
               </Button>
             </div>
 
+            {/* Profile type callout for lay-person profiles */}
+            {selectedSample?.profile_type === "lay_person" && (
+              <div className="mt-4 rounded-md bg-amber-50 border border-amber-200 p-3">
+                <p className="text-sm text-amber-800 font-medium">Lay-Person Narrative</p>
+                <p className="text-xs text-amber-700 mt-1">
+                  This profile uses a human narrative written by a non-expert — it may contain
+                  informal language, typos, simplified financial reasoning, or ESL phrasing.
+                  The AI is compared against this non-professional baseline to test robustness.
+                </p>
+              </div>
+            )}
+
             {error && (
               <div className="mt-4 rounded-md bg-red-50 border border-red-200 p-3">
                 <p className="text-sm text-red-700">{error}</p>
@@ -158,9 +175,20 @@ export default function App() {
         {/* Applicant Data */}
         {selectedSample && (
           <div className="mb-8">
-            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">
-              Applicant Profile
-            </h2>
+            <div className="flex items-center gap-3 mb-3">
+              <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">
+                Applicant Profile
+              </h2>
+              {selectedSample.profile_type === "lay_person" ? (
+                <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200">
+                  Lay-Person Narrative
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200">
+                  Professional Analyst
+                </Badge>
+              )}
+            </div>
             <ApplicantCard borrower={selectedSample.borrower} />
           </div>
         )}
@@ -243,18 +271,18 @@ export default function App() {
                         <h3 className="text-base font-semibold text-slate-800">
                           {section.section_name}
                         </h3>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 flex-wrap justify-end">
                           <Badge
                             variant="outline"
                             className={`text-xs ${
-                              section.semantic_similarity >= 0.3
+                              section.semantic_similarity >= 0.5
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : section.semantic_similarity >= 0.15
+                                : section.semantic_similarity >= 0.3
                                 ? "bg-amber-50 text-amber-700 border-amber-200"
                                 : "bg-red-50 text-red-700 border-red-200"
                             }`}
                           >
-                            Similarity: {(section.semantic_similarity * 100).toFixed(1)}%
+                            SBERT: {(section.semantic_similarity * 100).toFixed(1)}%
                           </Badge>
                           <Badge
                             variant="outline"
@@ -265,6 +293,30 @@ export default function App() {
                             }`}
                           >
                             Sentiment: {section.sentiment_alignment >= 0.8 ? "Aligned" : "Divergent"}
+                          </Badge>
+                          <Badge
+                            variant="outline"
+                            className={`text-xs ${
+                              section.bert_score_f1 >= 0.8
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : section.bert_score_f1 >= 0.5
+                                ? "bg-blue-50 text-blue-700 border-blue-200"
+                                : "bg-amber-50 text-amber-700 border-amber-200"
+                            }`}
+                          >
+                            BERT: {(section.bert_score_f1 * 100).toFixed(1)}%
+                          </Badge>
+                          <Badge
+                            variant="outline"
+                            className={`text-xs ${
+                              section.factual_accuracy >= 0.8
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : section.factual_accuracy >= 0.5
+                                ? "bg-amber-50 text-amber-700 border-amber-200"
+                                : "bg-red-50 text-red-700 border-red-200"
+                            }`}
+                          >
+                            NER: {(section.factual_accuracy * 100).toFixed(1)}%
                           </Badge>
                         </div>
                       </div>
@@ -324,8 +376,8 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <p className="text-xs text-center text-slate-400">
-            AIML 4970 Capstone Project - Financial AI Agent Comparison -
-            Carlos Arroyo Sandoval - University of Nebraska Omaha
+            AIML 4970 Capstone Project — Financial AI Agent Comparison — Phase 3: SBERT + BERTScore + spaCy NER —
+            Carlos Arroyo Sandoval — University of Nebraska Omaha
           </p>
         </div>
       </footer>

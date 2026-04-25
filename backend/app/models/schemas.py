@@ -2,7 +2,7 @@
 Pydantic models for request/response schemas.
 """
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -51,10 +51,10 @@ class CompareRequest(BaseModel):
 
 
 class ScoreBreakdown(BaseModel):
-    """Detailed scoring breakdown."""
+    """Detailed scoring breakdown with Phase 3 advanced metrics."""
 
     semantic_similarity: float = Field(
-        ..., ge=0, le=1, description="Semantic similarity score (0-1)"
+        ..., ge=0, le=1, description="SBERT semantic similarity score (0-1)"
     )
     sentiment_alignment: float = Field(
         ..., ge=0, le=1, description="Sentiment alignment score (0-1)"
@@ -64,6 +64,18 @@ class ScoreBreakdown(BaseModel):
     )
     overall_score: float = Field(
         ..., ge=0, le=1, description="Weighted overall score (0-1)"
+    )
+    bert_score_precision: float = Field(
+        0.0, ge=0, le=1, description="BERTScore precision (0-1)"
+    )
+    bert_score_recall: float = Field(
+        0.0, ge=0, le=1, description="BERTScore recall (0-1)"
+    )
+    bert_score_f1: float = Field(
+        0.0, ge=0, le=1, description="BERTScore F1 (0-1)"
+    )
+    factual_accuracy: float = Field(
+        0.0, ge=0, le=1, description="NER-based factual accuracy score (0-1)"
     )
 
 
@@ -77,6 +89,10 @@ class SectionScore(BaseModel):
     sentiment_alignment: float
     present_in_ai: bool
     present_in_human: bool
+    bert_score_precision: float = 0.0
+    bert_score_recall: float = 0.0
+    bert_score_f1: float = 0.0
+    factual_accuracy: float = 0.0
 
 
 class CompareResponse(BaseModel):
@@ -103,3 +119,4 @@ class SampleProfile(BaseModel):
     borrower: BorrowerProfile
     human_narrative: str
     description: str
+    profile_type: Literal["professional", "lay_person"] = "professional"

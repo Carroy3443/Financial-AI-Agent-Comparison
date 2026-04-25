@@ -81,5 +81,5 @@ async def get_mode():
     return {
         "mode": "live" if has_key else "mock",
         "ai_model": "gpt-4o-mini" if has_key else "template-generator",
-        "scoring": "tfidf-vader",
+        "scoring": "sbert-bertscore-ner-vader",
     }

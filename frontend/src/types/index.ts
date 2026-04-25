@@ -1,5 +1,6 @@
 /**
  * TypeScript types for the Financial AI Agent Comparison system.
+ * Phase 3: includes SBERT, BERTScore, and NER factual accuracy metrics.
  */
 
 export interface BorrowerProfile {
@@ -30,6 +31,10 @@ export interface ScoreBreakdown {
   sentiment_alignment: number;
   section_completeness: number;
   overall_score: number;
+  bert_score_precision: number;
+  bert_score_recall: number;
+  bert_score_f1: number;
+  factual_accuracy: number;
 }
 
 export interface SectionScore {
@@ -40,6 +45,10 @@ export interface SectionScore {
   sentiment_alignment: number;
   present_in_ai: boolean;
   present_in_human: boolean;
+  bert_score_precision: number;
+  bert_score_recall: number;
+  bert_score_f1: number;
+  factual_accuracy: number;
 }
 
 export interface CompareResponse {
@@ -60,4 +69,5 @@ export interface SampleProfile {
   borrower: BorrowerProfile;
   human_narrative: string;
   description: string;
+  profile_type: "professional" | "lay_person";
 }

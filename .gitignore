@@ -35,3 +35,4 @@ Thumbs.db
 *.log
 .cache/
 backend/fly.toml
+backend/static/
